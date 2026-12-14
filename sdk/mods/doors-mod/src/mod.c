@@ -189,8 +189,12 @@ static void hook_player_update(void* self, const void* method) {
 }
 
 /* Обязательная точка входа для Bearite */
-__attribute__((visibility("default")))
+#ifdef __cplusplus
+extern "C"
+#endif
+__attribute__((visibility("default"), used))
 void bearite_mod_init(const BeariteApi* api, const char* mod_id) {
+
     g_api = api;
     g_mod_id = mod_id;
     srand((unsigned int)time(NULL));

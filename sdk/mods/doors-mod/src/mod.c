@@ -1,14 +1,17 @@
 #include "bearite_api.h"
 #include "bearite_il2cpp.h"
+
 #define byte char
 #include "monster.h"
 #include "supercoin.h"
 #undef byte
+
 #include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
 #include <stdio.h>
 #include <time.h>
+
 static const BeariteApi* g_api = NULL;
 static const char* g_mod_id = NULL;
 
@@ -33,7 +36,7 @@ static float state_timer = 15.0f;
 
 /* Переменные испытания на 50 монет с таймером */
 static bool challenge_active = false;
-static float challenge_timer = 0.0f;    /* Сколько секунд осталось на сбор */
+static float challenge_timer = 0.0f;
 static int coins_collected = 0;
 static bool super_coin_active = false;
 
@@ -45,17 +48,14 @@ static float rand_range(float min, float max) {
     return min + (float)rand() / ((float)RAND_MAX / (max - min));
 }
 
-/* Удаляет/скрывает заспавненные монеты после победы или проигрыша */
 static void despawn_challenge_coins(void) {
     g_api->log(g_mod_id, "[DOORS] Испытание окончено — лишние монеты пропали с карты!");
-    /* СЮДА впишем скрытие/удаление монет через GameObject.SetActive(false), когда посмотрим твой лог */
 }
 
-/* Запуск испытания на 50 монет с таймером */
 static void start_coin_challenge(void) {
     challenge_active = true;
     coins_collected = 0;
-    challenge_timer = 30.0f; /* 30 секунд на сбор 50 монет */
+    challenge_timer = 30.0f;
 
     double chance = g_api->get_float(g_mod_id, "super_chance", 25.0);
     if ((rand() % 100) < (int)chance) {
@@ -65,8 +65,6 @@ static void start_coin_challenge(void) {
         super_coin_active = false;
         g_api->log(g_mod_id, "[DOORS] Собери 50 монет за 30 секунд!");
     }
-
-    /* СЮДА добавим респавн всех монет на карте из твоего лога */
 }
 
 /* Загрузка твоей картинки monster[] в Unity */
@@ -106,7 +104,7 @@ static void hook_ongui(void* self, const void* method) {
     if (!g_api || !g_api->get_bool(g_mod_id, "enabled", true)) return;
     if (!g_tex_tried) init_monster_texture();
 
-    /* 1. Рисуем монстра на весь экран при появлении/атаке */
+    /* 1. Рисуем монстра на весь экран */
     if ((monster_state == STATE_WARNING || monster_state == STATE_ATTACK) && g_monster_tex) {
         void* get_w = bearite_find_method("UnityEngine", "Screen", "get_width", 0);
         void* get_h = bearite_find_method("UnityEngine", "Screen", "get_height", 0);
@@ -126,7 +124,7 @@ static void hook_ongui(void* self, const void* method) {
         }
     }
 
-    /* 2. Рисуем таймер и счётчик монет сверху экрана, если идёт испытание */
+    /* 2. Рисуем таймер и счётчик монет */
     if (challenge_active && bearite_il2.string_new) {
         void* gui_label = bearite_find_method("UnityEngine", "GUI", "Label", 2);
         if (gui_label) {
@@ -140,7 +138,7 @@ static void hook_ongui(void* self, const void* method) {
     }
 }
 
-/* Логика таймеров монстра и испытания на монеты */
+/* Логика таймеров монстра и испытания */
 static void (*orig_player_update)(void* self, const void* method);
 static void hook_player_update(void* self, const void* method) {
     orig_player_update(self, method);
@@ -148,28 +146,23 @@ static void hook_player_update(void* self, const void* method) {
     if (!g_api || !g_api->get_bool(g_mod_id, "enabled", true)) return;
 
     float dt = 0.016f;
-    bool is_moving = false; /* Привяжем к скорости медведя из твоего лога */
+    bool is_moving = false;
 
-    /* Обратный отсчёт испытания на 50 монет */
     if (challenge_active) {
         challenge_timer -= dt;
 
         if (coins_collected >= 50) {
-            /* Успел собрать 50 монет! */
             challenge_active = false;
             g_api->log(g_mod_id, "[DOORS] Успех! 50 монет собрано вовремя!");
             despawn_challenge_coins();
         }
         else if (challenge_timer <= 0.0f) {
-            /* Время вышло — монеты пропадают, игрок проиграл испытание */
             challenge_active = false;
             g_api->log(g_mod_id, "[DOORS] Время вышло! Ты не успел собрать 50 монет!");
             despawn_challenge_coins();
-            /* СЮДА можно добавить урон игроку (DamagePlayer) из твоего лога */
         }
     }
 
-    /* Логика появления монстра (пока не идёт испытание) */
     if (!challenge_active) {
         state_timer -= dt;
 
@@ -195,6 +188,7 @@ static void hook_player_update(void* self, const void* method) {
     }
 }
 
+/* Обязательная точка входа для Bearite */
 __attribute__((visibility("default")))
 void bearite_mod_init(const BeariteApi* api, const char* mod_id) {
     g_api = api;

@@ -25,9 +25,8 @@ jobs:
         run: |
           mkdir -p dist
           cd sdk
-          for d in mods/*/; do
-            if [ -f "${d}mod.json" ]; then bash build-mod.sh "$d" dist; fi
-          done
+bash build-mod.sh mods/doors-mod dist
+
 
       - uses: actions/upload-artifact@v4
         with:

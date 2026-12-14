@@ -1,15 +1,14 @@
 #include "bearite_api.h"
 #include "bearite_il2cpp.h"
-#include "monster.h" /* Файл с массивом твоей картинки (внутри массив monster[]) */
+#define byte char
 #include "monster.h"
-#include "supercoin.h" /* Файл с картинкой супер-монеты */
-
+#include "supercoin.h"
+#undef byte
 #include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
 #include <stdio.h>
 #include <time.h>
-
 static const BeariteApi* g_api = NULL;
 static const char* g_mod_id = NULL;
 

@@ -1,6 +1,8 @@
 #include "bearite_api.h"
 #include "bearite_il2cpp.h"
 #include "monster.h" /* Файл с массивом твоей картинки (внутри массив monster[]) */
+#include "monster.h"
+#include "supercoin.h" /* Файл с картинкой супер-монеты */
 
 #include <stdlib.h>
 #include <stdbool.h>

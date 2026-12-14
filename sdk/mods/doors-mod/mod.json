@@ -1,0 +1,15 @@
+{
+  "id": "doors-mod",
+  "name": "DOORS Ransom Challenge",
+  "version": "1.0",
+  "author": "Player",
+  "description": "Монстр из DOORS: если двинешься — все монеты обновятся и нужно собрать 50 (есть шанс на супер-монету).",
+  "libs": ["libs/arm64-v8a/libdoorsmod.so"],
+  "settings": [
+    { "id": "enabled", "type": "bool", "name": "Включить монстра", "default": true },
+    { "id": "super_chance", "type": "float", "name": "Шанс супер-монеты (%)", "min": 0, "max": 100, "default": 25 }
+  ],
+  "hud": [
+    { "label": "DOORS", "setting": "enabled", "action": "toggle", "pos": "left" }
+  ]
+}
